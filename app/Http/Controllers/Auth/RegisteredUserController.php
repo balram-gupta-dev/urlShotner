@@ -12,15 +12,20 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use App\Models\invitation;
 
 class RegisteredUserController extends Controller
 {
     /**
      * Display the registration view.
      */
-    public function create(): View
+    public function create(Request $request): View
     {
-        return view('auth.register');
+        $user = Invitation::get()->where('token', $request->token);
+        if ($user->isEmpty()) {
+             back();
+        }
+        return view('auth.register', compact('user'));
     }
 
     /**

@@ -23,21 +23,14 @@ return new class extends Migration
         });
 
         Schema::create('invitations', function (Blueprint $table) {
-            $table->string('id')->primary();
+            $table->id();
             $table->string('email');
             $table->string('token')->index();
             $table->integer('role')->default(0)
-            ->comment('0: Member, 1: Admin');
+            ->comment('0: Member, 1: Admin, 2: SuperAdmin');
             $table->string('company')->default(0);
             $table->integer('invited_by_user_id')->default(0);
-
-            
-            $table->timestamp('created_at')->nullable();
-        });
-        Schema::create('company', function (Blueprint $table) {
-            $table->string('id')->primary();
-            $table->string('company_name');
-            $table->timestamp('created_at')->nullable();
+            $table->timestamps();
         });
 
         Schema::create('urls', function (Blueprint $table) {
@@ -47,7 +40,7 @@ return new class extends Migration
             $table->string('short_url');
             $table->integer('clicks')->default(0);
             $table->text('url_id')->default(0);
-            $table->timestamp('created_at')->nullable();
+            $table->timestamps();
         });
 
         Schema::create('sessions', function (Blueprint $table) {

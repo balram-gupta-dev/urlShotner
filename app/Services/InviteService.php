@@ -1,20 +1,18 @@
 <?php
 namespace App\Services;
 
-use App\Models\invite;
+use App\Models\invitation;
 use App\Dtos\InviteDto;
+use App\Constants\CommonConstants;
+use App\mail\InviteMail;
 use Illuminate\Support\Facades\Mail;
 
 class InviteService
 {
-    public function __construct(
-        private InviteDto $inviteDto
-    )
-    {}
+    private $token;
     public function processInvite($inviteData): array
     {
         try {
-            $this->PrepareDto($inviteData);
             $this->sendInviteEmail($inviteData);
             $this->insertInvite($inviteData);
 
@@ -30,32 +28,22 @@ class InviteService
         return ['message' => 'Invitation sent successfully.'];
     }
 
-    private function PrepareDto(): void
-    {
-        $token = uuid8();
-        $currentRole = auth()->user()->role;
-        $this->inviteDto->setToken($token);
-        $this->inviteDto->setEmail($inviteData['email']);
-        $this->inviteDto->setCompany($inviteData['company']);
-        $this->inviteDto->setRole($currentRole === CommonConstants::SUPER_ADMIN ? 1 : $inviteData['role']);
-        $this->inviteDto->setInvitedByUserId(auth()->user()->id);
-    }
-
     private function sendInviteEmail($inviteData): void
     {
+        $this->token = bin2hex(random_bytes(16)); // Generate a random token
         $email = $inviteData['email'];
-        $token = $this->inviteDto->getToken();
+        $url = config('app.url') . '/register?token=' . $this->token;
         $company = $inviteData['company'];
-        Mail::to($email)->send(new InviteMail($token, $company));
+        Mail::to($email)->send(new InviteMail(['url' => $url, 'company' => $company]));
     }
 
     private function insertInvite($inviteData): void
     {
-        $invite = new Invite();
+        $invite = new Invitation();
         $invite->email = $inviteData['email'];
         $invite->company = $inviteData['company'];
-        $invite->token = $this->inviteDto->getToken();
-        $invite->role = $this->inviteDto->getRole();
+        $invite->token = $this->token;
+        $invite->role = auth()->user()->role == CommonConstants::ROLE_SUPER_ADMIN ? CommonConstants::ROLE_ADMIN : $inviteData['role'];
         $invite->invited_by_user_id = auth()->user()->id;
         $invite->save();
     }
