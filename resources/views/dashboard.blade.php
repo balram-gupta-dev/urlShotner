@@ -63,6 +63,5 @@
                 </table>
             </div>
         </div>
-        @endIf
     </div>
 </x-app-layout>
