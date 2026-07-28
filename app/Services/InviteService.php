@@ -33,7 +33,7 @@ class InviteService
         $this->token = bin2hex(random_bytes(16)); // Generate a random token
         $email = $inviteData['email'];
         $url = config('app.url') . '/register?token=' . $this->token;
-        $company = $inviteData['company'];
+        $company = auth()->user()->role == CommonConstants::ROLE_SUPER_ADMIN ? $inviteData['company'] : auth()->user()->company_name;
         Mail::to($email)->send(new InviteMail(['url' => $url, 'company' => $company]));
     }
 
@@ -41,7 +41,7 @@ class InviteService
     {
         $invite = new Invitation();
         $invite->email = $inviteData['email'];
-        $invite->company = $inviteData['company'];
+        $invite->company = auth()->user()->role == CommonConstants::ROLE_SUPER_ADMIN ? $inviteData['company'] : auth()->user()->company_name;
         $invite->token = $this->token;
         $invite->role = auth()->user()->role == CommonConstants::ROLE_SUPER_ADMIN ? CommonConstants::ROLE_ADMIN : $inviteData['role'];
         $invite->invited_by_user_id = auth()->user()->id;

@@ -30,6 +30,7 @@ return new class extends Migration
             ->comment('0: Member, 1: Admin, 2: SuperAdmin');
             $table->string('company')->default(0);
             $table->integer('invited_by_user_id')->default(0);
+            $table->integer('is_active')->default(1);
             $table->timestamps();
         });
 

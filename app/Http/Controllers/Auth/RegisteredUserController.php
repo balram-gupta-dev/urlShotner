@@ -21,11 +21,11 @@ class RegisteredUserController extends Controller
      */
     public function create(Request $request): View
     {
-        $user = Invitation::get()->where('token', $request->token);
-        if ($user->isEmpty()) {
-             back();
+        $data = Invitation::where('token', $request->token)->where('is_active', 1)->first();
+        if (!$data) {
+            return view('invalidInvite');
         }
-        return view('auth.register', compact('user'));
+        return view('auth.register', compact('data'));
     }
 
     /**
@@ -35,17 +35,27 @@ class RegisteredUserController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        $data = Invitation::where('token', $request->token)->where('is_active', 1)->first();
+         if (!$data) {
+            return view('invalidInvite');
+        }
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
+            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class,'in:'.$data->email],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
+            'company_name' => ['required', 'string', 'max:255', 'in:'.$data->company],
         ]);
 
         $user = User::create([
             'name' => $request->name,
-            'email' => $request->email,
+            'email' => $data->email,
             'password' => Hash::make($request->password),
+            'company_name' => $data->company,
+            'role' => $data->role,
         ]);
+
+        $data->is_active = 0;
+        $data->save();
 
         event(new Registered($user));
 

@@ -10,7 +10,6 @@ class invitation extends Model
      /** @use HasFactory<UserFactory> */
     use HasFactory;
 
-    public $timestamps = false;
     /**
      * The attributes that are mass assignable.
      *

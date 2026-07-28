@@ -19,6 +19,7 @@ class InviteController extends Controller
     public function invite(InviteRequest $inviteRequest){
         $inviteService = app(InviteService::class);
         $result = $inviteService->processInvite($inviteRequest);
-        return response()->json($result);
+
+        return view('dashboard');
     }
 }
